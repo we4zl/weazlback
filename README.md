@@ -377,4 +377,4 @@ During the run, encrypted input held near 425 MB/s, logical output held near 550
 
 ## WEAZL and WE4ZL branding
 
-Forking or reusing code does not grant permission to brand or market your own product with the WEAZL™ or WE4ZL™ wordmarks or the weazl head logo. See the [trademark and artwork notice](TRADEMARKS.md).
+Forking or reusing code does not grant permission to brand or market your own product with either the WEAZL™ or WE4ZL™ wordmark, the weazl head logo, or the tagline *Never Tax the Gig*™. See the [trademark and artwork notice](TRADEMARKS.md).
