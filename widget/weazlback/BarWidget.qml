@@ -8,15 +8,23 @@ import "Model.js" as Model
 BarWidget {
   id: root
   moduleName: "io.github.bprendie.weazlback"
-  readonly property var feed: bar && bar.shell && typeof bar.shell.serviceFor === "function"
-      ? bar.shell.serviceFor(moduleName) : null
+  // A replacement bar exposes peer widgets but no shell-level service.
+  // The first live bar hosts the observer until that display disappears.
+  readonly property var peers: bar && typeof bar.moduleWidgets === "function"
+    ? bar.moduleWidgets(moduleName) : []
+  readonly property var leader: peers.length ? peers[0] : null
+  readonly property alias localWorker: sharedWorker.item
+  readonly property var feed: leader ? leader.localWorker : null
+  Loader {
+    id: sharedWorker
+    active: root.leader === root
+    source: Qt.resolvedUrl("StatusFeed.qml")
+    onLoaded: item.host = root
+  }
   readonly property var status: feed ? feed.status : Model.emptyStatus()
-  function connectFeed() { if (feed) feed.binary = binary }
-  onFeedChanged: connectFeed()
-  onBinaryChanged: connectFeed()
   onStatusChanged: inject()
   onBarChanged: inject()
-  Component.onCompleted: { connectFeed(); inject() }
+  Component.onCompleted: inject()
   property int frame: 0
   readonly property bool active: Model.active(status)
   readonly property var rings: ["◴", "◷", "◶", "◵"]

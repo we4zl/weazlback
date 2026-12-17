@@ -6,8 +6,8 @@ import "Model.js" as Model
 // One file observer for the whole session. The Go store publishes by rename.
 Item {
   id: root
-  property var shell: null
-  property string binary: ""
+  property var host: null
+  property string binary: host ? host.binary : ""
   property var status: Model.emptyStatus()
   readonly property string cache: Quickshell.env("XDG_CACHE_HOME") || Quickshell.env("HOME") + "/.cache"
   readonly property string directory: Quickshell.env("WEAZLBACK_HOME") || cache + "/weazlback"
