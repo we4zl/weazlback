@@ -6,8 +6,8 @@
   "author": "Bob Prendergast",
   "license": "MIT",
   "description": "Encrypted backup status and controls for Weazlback.",
-  "kinds": ["bar-widget"],
-  "entryPoints": {"barWidget": "widget/weazlback/BarWidget.qml"},
+  "kinds": ["bar-widget", "service"],
+  "entryPoints": {"barWidget": "widget/weazlback/BarWidget.qml", "service": "widget/weazlback/StatusFeed.qml"},
   "barWidget": {
     "displayName": "Weazlback",
     "description": "Sovereign encrypted backup status and controls",

@@ -2,6 +2,7 @@ import QtQuick
 import Quickshell
 import Quickshell.Io
 import qs.Commons
+import qs.Commons as Commons
 import qs.Ui
 import "Model.js" as Model
 
@@ -21,7 +22,7 @@ Panel {
   property bool cancelConfirmOpen: false
   property bool heavyConfirmOpen: false
   readonly property var barIdentity: hostWidget || root
-  readonly property color fg: Color.popups.text
+  readonly property color fg: Commons.Color.popups ? Commons.Color.popups.text : Commons.Color.foreground
   function open() { controller.show() }
   function close() { controller.hide() }
   function toggle() { opened ? close() : open() }
@@ -60,7 +61,7 @@ Panel {
     unlockAction.running = true
   }
   function refreshVaultStatus() {
-    if (!vaultStatusAction.running)
+    if (root.opened && !vaultStatusAction.running)
       vaultStatusAction.running = true
   }
   Process { id: action; onExited: if (root.hostWidget) root.hostWidget.refresh() }
@@ -88,7 +89,14 @@ Panel {
     command: [root.binary,"widget","vault-status"]
     stdout: SplitParser { onRead: function(line) { root.vaultOpen = String(line).trim() === "Vault Open" } }
   }
-  Timer { interval: 1000; running: true; repeat: true; triggeredOnStart: true; onTriggered: root.refreshVaultStatus() }
+  onOpenedChanged: {
+    if (opened) {
+      refreshVaultStatus()
+      if (hostWidget) hostWidget.refresh()
+    } else {
+      passphrase = ""
+    }
+  }
   KeyboardPanel {
     id: panel
     anchorItem: root.anchorItem
@@ -104,14 +112,14 @@ Panel {
       anchors.fill: parent
       spacing: Style.space(9)
       Text { text: root.travelMode ? "  TRAVEL MODE" : "  WEAZLBACK"; color: root.fg; font.bold: true; font.pixelSize: Style.font.subtitle }
-      Text { visible: !root.travelMode; text: "Last backup  " + Model.age(root.status.last_healthy); color: root.fg }
-      Text { visible: !root.travelMode; text: "Destination  " + String(root.status.destination || "Not configured"); color: root.fg }
+      Text { textFormat: Text.PlainText; visible: !root.travelMode; text: "Last backup  " + Model.age(root.status.last_healthy); color: root.fg }
+      Text { textFormat: Text.PlainText; visible: !root.travelMode; text: "Destination  " + String(root.status.destination || "Not configured"); color: root.fg }
       Text { visible: !root.travelMode && Model.active(root.status); text: "TOTAL  " + (Model.hasTotal(root.status) ? Model.percent(root.status) + "%" : "discovering …"); color: root.fg }
-      Text { visible: !root.travelMode && Model.active(root.status) && Model.hasWireRate(root.status); text: "WIRE  " + Model.wireRate(root.status); color: root.fg }
+      Text { textFormat: Text.PlainText; visible: !root.travelMode && Model.active(root.status) && Model.hasWireRate(root.status); text: "WIRE  " + Model.wireRate(root.status); color: root.fg }
       Lane { visible: !root.travelMode && Model.active(root.status) && Model.hasLane(root.status,"CORE"); title: "CORE"; percent: Model.lanePercent(root.status,"CORE"); detail: Model.laneDetail(root.status,"CORE"); foreground: root.fg }
       Lane { visible: !root.travelMode && Model.active(root.status) && Model.hasLane(root.status,"HOME"); title: "HOME"; percent: Model.lanePercent(root.status,"HOME"); detail: Model.laneDetail(root.status,"HOME"); foreground: root.fg }
       Lane { visible: !root.travelMode && Model.active(root.status) && Model.hasLane(root.status,"HEAVY"); title: "HEAVY"; percent: Model.lanePercent(root.status,"HEAVY"); detail: Model.laneDetail(root.status,"HEAVY"); foreground: root.fg }
-      Text { visible: !root.travelMode && Model.active(root.status) && !root.vaultOpen; text: "Vault locked  •  active backup continues"; color: root.fg }
+      Text { textFormat: Text.PlainText; visible: !root.travelMode && Model.active(root.status) && !root.vaultOpen; text: "Vault locked  •  active backup continues"; color: root.fg }
       TextField {
         visible: !root.travelMode && !root.vaultOpen && !Model.active(root.status)
         anchors.left: parent.left; anchors.right: parent.right
@@ -126,8 +134,8 @@ Panel {
         Text { text: "Vault Open"; color: root.fg; font.bold: true }
         Button { text: "Lock vault"; foreground: root.fg; onClicked: { unlockAction.running = false; root.vaultOpen = false; root.passphrase = "" } }
       }
-      Text { visible: !root.travelMode && root.actionError !== ""; width: parent.width; wrapMode: Text.Wrap; text: "× " + root.actionError; color: root.fg }
-      Text { visible: !root.travelMode && backupAction.running; width: parent.width; wrapMode: Text.Wrap; text: "If authorization appears, enter your system password to read protected files."; color: root.fg }
+      Text { textFormat: Text.PlainText; visible: !root.travelMode && root.actionError !== ""; width: parent.width; wrapMode: Text.Wrap; text: "× " + root.actionError; color: root.fg }
+      Text { textFormat: Text.PlainText; visible: !root.travelMode && backupAction.running; width: parent.width; wrapMode: Text.Wrap; text: "If authorization appears, enter your system password to read protected files."; color: root.fg }
       Button { visible: !root.travelMode; text: "Backup now — Core + Home"; foreground: root.fg; enabled: root.vaultOpen && !backupAction.running && !Model.active(root.status); onClicked: root.backup("routine") }
       Button { visible: !root.travelMode && root.status.cancellable === true; text: root.cancelConfirmOpen ? "Keep backup running" : "Cancel backup…"; foreground: root.fg; onClicked: root.cancelConfirmOpen = !root.cancelConfirmOpen }
       Row {
@@ -147,8 +155,8 @@ Panel {
         Button { text: "Restore files"; foreground: root.fg; onClicked: root.run(["widget","restore"]) }
         Button { text: "Check"; foreground: root.fg; onClicked: root.run(["widget","check"]) }
       }
-      Text { visible: root.travelMode; text: "Mute reminders only; backups and schedules continue."; color: root.fg; width: parent.width; wrapMode: Text.Wrap }
-      Text { visible: root.travelMode; text: Model.travel(root.status); color: root.fg; font.bold: true }
+      Text { textFormat: Text.PlainText; visible: root.travelMode; text: "Mute reminders only; backups and schedules continue."; color: root.fg; width: parent.width; wrapMode: Text.Wrap }
+      Text { textFormat: Text.PlainText; visible: root.travelMode; text: Model.travel(root.status); color: root.fg; font.bold: true }
       Row {
         visible: root.travelMode; spacing: Style.space(5)
         Button { text: "1 day"; foreground: root.fg; onClicked: root.run(["widget","travel","1"]) }

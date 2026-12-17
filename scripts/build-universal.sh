@@ -17,7 +17,7 @@ for arch in amd64 arm64; do
   done
   (cd "$RESTIC_SOURCE" && GOOS=linux GOARCH="$arch" CGO_ENABLED=0 GOWORK=off go build -mod=readonly -buildvcs=false -trimpath -ldflags="-s -w -X main.version=${RESTIC_VERSION#v}" -o "$OUTPUT_DIR/linux-$arch/restic" ./cmd/restic)
  done
-for asset in scripts/install.sh scripts/launch.sh scripts/uninstall.sh scripts/weazlback-session systemd/weazlback-backup.service systemd/weazlback-backup.timer manifest.json BarWidget.qml widget/weazlback/Model.js widget/weazlback/BarWidget.qml widget/weazlback/Panel.qml widget/weazlback/Lane.qml; do
+for asset in scripts/install.sh scripts/launch.sh scripts/uninstall.sh scripts/weazlback-session systemd/weazlback-backup.service systemd/weazlback-backup.timer manifest.json BarWidget.qml widget/weazlback/Model.js widget/weazlback/BarWidget.qml widget/weazlback/Panel.qml widget/weazlback/Lane.qml widget/weazlback/StatusFeed.qml; do
   install -D -m0644 "$REPO_ROOT/$asset" "$OUTPUT_DIR/$asset"
 done
 python3 - "$OUTPUT_DIR" "$VERSION" "$RESTIC_VERSION" <<'PY'

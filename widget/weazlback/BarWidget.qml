@@ -8,7 +8,15 @@ import "Model.js" as Model
 BarWidget {
   id: root
   moduleName: "io.github.bprendie.weazlback"
-  property var status: Model.emptyStatus()
+  readonly property var feed: bar && bar.shell && typeof bar.shell.serviceFor === "function"
+      ? bar.shell.serviceFor(moduleName) : null
+  readonly property var status: feed ? feed.status : Model.emptyStatus()
+  function connectFeed() { if (feed) feed.binary = binary }
+  onFeedChanged: connectFeed()
+  onBinaryChanged: connectFeed()
+  onStatusChanged: inject()
+  onBarChanged: inject()
+  Component.onCompleted: { connectFeed(); inject() }
   property int frame: 0
   readonly property bool active: Model.active(status)
   readonly property var rings: ["◴", "◷", "◶", "◵"]
@@ -21,15 +29,11 @@ BarWidget {
   function toggle() { if (panelLoader.item) panelLoader.item.toggleMain() }
   function toggleTravel() { if (panelLoader.item) panelLoader.item.toggleTravel() }
   function closeForPopoutSwitch() { if (panelLoader.item) panelLoader.item.closeForPopoutSwitch() }
-  function refresh() { if (!statusProc.running) statusProc.running = true }
+  function refresh() { if (feed) feed.refresh() }
   function inject() { if (panelLoader.item) { panelLoader.item.bar = bar; panelLoader.item.anchorItem = button; panelLoader.item.hostWidget = root; panelLoader.item.binary = binary; panelLoader.item.status = status } }
   implicitWidth: button.implicitWidth
   implicitHeight: button.implicitHeight
-  Process { id: statusProc; command: [root.binary, "status", "--json"]; stdout: StdioCollector { waitForEnd: true; onStreamFinished: { root.status = Model.parse(text); root.inject() } } }
-  Timer { interval: 1000; running: true; repeat: true; triggeredOnStart: true; onTriggered: root.refresh() }
-  Process { id: reminderProc; command: [root.binary, "widget", "remind"] }
-  Timer { interval: 3600000; running: true; repeat: true; triggeredOnStart: true; onTriggered: if (!reminderProc.running) reminderProc.running = true }
-  Timer { interval: 250; running: root.active; repeat: true; onTriggered: root.frame = (root.frame + 1) % 4 }
+  Timer { interval: 250; running: root.active && root.visible && !root.underFullscreen; repeat: true; onTriggered: root.frame = (root.frame + 1) % 4 }
   Loader { id: panelLoader; active: true; visible: false; source: Qt.resolvedUrl("Panel.qml"); onLoaded: root.inject() }
   WidgetButton {
     id: button; bar: root.bar

@@ -18,7 +18,7 @@ type BundleManifest struct {
 }
 
 var BundleArchitectures = []string{"amd64", "arm64"}
-var BundleRuntime = []string{"scripts/install.sh", "scripts/launch.sh", "scripts/uninstall.sh", "scripts/weazlback-session", "systemd/weazlback-backup.service", "systemd/weazlback-backup.timer", "manifest.json", "BarWidget.qml", "widget/weazlback/Model.js", "widget/weazlback/BarWidget.qml", "widget/weazlback/Panel.qml", "widget/weazlback/Lane.qml"}
+var BundleRuntime = []string{"scripts/install.sh", "scripts/launch.sh", "scripts/uninstall.sh", "scripts/weazlback-session", "systemd/weazlback-backup.service", "systemd/weazlback-backup.timer", "manifest.json", "BarWidget.qml", "widget/weazlback/Model.js", "widget/weazlback/BarWidget.qml", "widget/weazlback/Panel.qml", "widget/weazlback/Lane.qml", "widget/weazlback/StatusFeed.qml"}
 var BundleTools = []string{"weazlback", "weazlback-restore", "restic"}
 
 // InstalledBundle locates and validates the universal payload used by USB preparation.

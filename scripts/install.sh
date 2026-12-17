@@ -71,6 +71,7 @@ install_widget() {
   install -m0644 "$REPO_ROOT/widget/weazlback/BarWidget.qml" "$PLUGIN_DIR/widget/weazlback/BarWidget.qml"
   install -m0644 "$REPO_ROOT/widget/weazlback/Panel.qml" "$PLUGIN_DIR/widget/weazlback/Panel.qml"
   install -m0644 "$REPO_ROOT/widget/weazlback/Lane.qml" "$PLUGIN_DIR/widget/weazlback/Lane.qml"
+  install -m0644 "$REPO_ROOT/widget/weazlback/StatusFeed.qml" "$PLUGIN_DIR/widget/weazlback/StatusFeed.qml"
   omarchy plugin validate "$PLUGIN_DIR"
   if [[ "${WEAZLBACK_SKIP_WIDGET_ACTIVATE:-0}" != "1" ]]; then
     omarchy-shell shell rescanPlugins
